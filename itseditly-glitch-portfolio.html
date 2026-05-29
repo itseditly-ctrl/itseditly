@@ -1,0 +1,1050 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ITSEDITLY — Editing Agency</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Bebas+Neue&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<script async src="https://www.instagram.com/embed.js"></script>
+<style>
+:root {
+  --black: #000000;
+  --black2: #080808;
+  --black3: #0d0d0d;
+  --yellow: #CCFF00;
+  --green: #00FF88;
+  --yellow-dim: rgba(204,255,0,0.07);
+  --yellow-glow: rgba(204,255,0,0.35);
+  --green-dim: rgba(0,255,136,0.07);
+  --green-glow: rgba(0,255,136,0.35);
+  --white: #f0f0f0;
+  --muted: #444;
+  --muted2: #2a2a2a;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--black);
+  color: var(--white);
+  font-family: 'Space Mono', monospace;
+  overflow-x: hidden;
+  cursor: none;
+}
+
+/* SCANLINE OVERLAY */
+body::after {
+  content: '';
+  position: fixed; inset: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0,0,0,0.08) 2px,
+    rgba(0,0,0,0.08) 4px
+  );
+  pointer-events: none;
+  z-index: 9000;
+}
+
+/* CURSOR */
+.cursor {
+  position: fixed; z-index: 9999;
+  width: 16px; height: 16px;
+  border: 1.5px solid var(--yellow);
+  transform: translate(-50%,-50%);
+  pointer-events: none;
+  transition: width .2s, height .2s, border-color .2s, box-shadow .2s;
+  box-shadow: 0 0 8px var(--yellow-glow);
+  mix-blend-mode: exclusion;
+}
+.cursor::after {
+  content: '';
+  position: absolute; top: 50%; left: 50%;
+  transform: translate(-50%,-50%);
+  width: 3px; height: 3px;
+  background: var(--yellow);
+  border-radius: 50%;
+}
+.cursor.big {
+  width: 44px; height: 44px;
+  border-color: var(--green);
+  box-shadow: 0 0 20px var(--green-glow);
+}
+
+/* GLITCH KEYFRAMES */
+@keyframes glitch1 {
+  0%,100% { clip-path: inset(0 0 95% 0); transform: translateX(0); }
+  20% { clip-path: inset(30% 0 50% 0); transform: translateX(-6px); }
+  40% { clip-path: inset(70% 0 10% 0); transform: translateX(5px); }
+  60% { clip-path: inset(10% 0 80% 0); transform: translateX(-3px); }
+  80% { clip-path: inset(55% 0 30% 0); transform: translateX(4px); }
+}
+@keyframes glitch2 {
+  0%,100% { clip-path: inset(0 0 95% 0); transform: translateX(0); }
+  15% { clip-path: inset(60% 0 20% 0); transform: translateX(7px); }
+  35% { clip-path: inset(20% 0 65% 0); transform: translateX(-5px); }
+  55% { clip-path: inset(80% 0 5% 0); transform: translateX(3px); }
+  75% { clip-path: inset(40% 0 45% 0); transform: translateX(-6px); }
+}
+@keyframes flicker {
+  0%,100%{opacity:1} 92%{opacity:1} 93%{opacity:.4} 94%{opacity:1} 96%{opacity:.2} 97%{opacity:1}
+}
+@keyframes glow-pulse {
+  0%,100%{text-shadow: 0 0 20px var(--yellow-glow), 0 0 60px rgba(204,255,0,.15);}
+  50%{text-shadow: 0 0 40px var(--yellow-glow), 0 0 100px rgba(204,255,0,.25), 0 0 160px rgba(204,255,0,.08);}
+}
+@keyframes scanswipe {
+  0%{top:-10%} 100%{top:110%}
+}
+@keyframes border-glow {
+  0%,100%{box-shadow:0 0 8px var(--yellow-glow);} 50%{box-shadow:0 0 24px var(--yellow-glow), 0 0 48px rgba(204,255,0,.12);}
+}
+@keyframes fadeUp {
+  from{opacity:0;transform:translateY(30px);}
+  to{opacity:1;transform:translateY(0);}
+}
+@keyframes marquee {
+  from{transform:translateX(0)} to{transform:translateX(-50%)}
+}
+@keyframes rgb-shift {
+  0%,100%{text-shadow: 2px 0 0 rgba(255,0,0,.6), -2px 0 0 rgba(0,255,255,.6);}
+  33%{text-shadow: -2px 0 0 rgba(255,0,0,.6), 2px 0 0 rgba(0,255,255,.6);}
+  66%{text-shadow: 0 2px 0 rgba(255,0,0,.6), 0 -2px 0 rgba(0,255,255,.6);}
+}
+
+/* NAV */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 500;
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 1.25rem 3rem;
+  border-bottom: 1px solid rgba(204,255,0,0.12);
+  background: rgba(0,0,0,0.92);
+  backdrop-filter: blur(10px);
+}
+.nav-logo {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.8rem; letter-spacing: .1em;
+  color: var(--yellow);
+  text-decoration: none;
+  text-shadow: 0 0 20px var(--yellow-glow);
+  animation: glow-pulse 3s ease infinite;
+}
+.nav-links { display: flex; gap: 2rem; align-items: center; }
+.nav-link {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: .72rem; letter-spacing: .15em; text-transform: uppercase;
+  color: var(--muted); text-decoration: none;
+  transition: color .2s, text-shadow .2s;
+}
+.nav-link:hover { color: var(--yellow); text-shadow: 0 0 12px var(--yellow-glow); }
+.nav-cta {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: .7rem; letter-spacing: .15em; text-transform: uppercase;
+  color: var(--black); background: var(--yellow);
+  padding: .55rem 1.4rem; text-decoration: none;
+  border: none; cursor: none;
+  box-shadow: 0 0 16px var(--yellow-glow);
+  transition: box-shadow .2s, background .2s;
+  animation: border-glow 2.5s ease infinite;
+}
+.nav-cta:hover { background: var(--green); box-shadow: 0 0 28px var(--green-glow); }
+
+/* HERO */
+.hero {
+  min-height: 100vh;
+  display: flex; flex-direction: column; justify-content: center;
+  padding: 9rem 3rem 5rem;
+  position: relative; overflow: hidden;
+}
+
+/* animated scan line */
+.hero::before {
+  content: '';
+  position: absolute; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, transparent, var(--yellow), transparent);
+  opacity: .3;
+  animation: scanswipe 5s linear infinite;
+  pointer-events: none; z-index: 1;
+}
+
+.hero-grid-bg {
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(rgba(204,255,0,0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(204,255,0,0.025) 1px, transparent 1px);
+  background-size: 60px 60px;
+  pointer-events: none;
+}
+
+.hero-tag {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: .72rem; letter-spacing: .2em; text-transform: uppercase;
+  color: var(--green); margin-bottom: 1.5rem;
+  position: relative; z-index: 2;
+}
+.hero-tag::before { content: '> '; opacity: .6; }
+
+.hero-h1-wrap {
+  position: relative; z-index: 2; margin-bottom: 2rem;
+}
+.hero-h1 {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(5rem, 13vw, 14rem);
+  line-height: .92; letter-spacing: .02em;
+  color: var(--white);
+  position: relative;
+  display: inline-block;
+  animation: flicker 8s infinite;
+}
+.hero-h1::before, .hero-h1::after {
+  content: attr(data-text);
+  position: absolute; inset: 0;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: inherit; line-height: inherit; letter-spacing: inherit;
+}
+.hero-h1::before {
+  color: var(--yellow);
+  animation: glitch1 4s infinite steps(1);
+}
+.hero-h1::after {
+  color: var(--green);
+  animation: glitch2 4s infinite steps(1) .2s;
+}
+
+.hero-h1-accent {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(5rem, 13vw, 14rem);
+  line-height: .92; letter-spacing: .02em;
+  color: var(--yellow);
+  text-shadow: 0 0 40px var(--yellow-glow), 0 0 80px rgba(204,255,0,.1);
+  display: block;
+  animation: glow-pulse 2.5s ease infinite;
+}
+
+.hero-sub {
+  font-size: .85rem; color: #666; line-height: 1.8;
+  max-width: 440px; margin-bottom: 3rem;
+  position: relative; z-index: 2;
+  font-family: 'Share Tech Mono', monospace;
+}
+
+.hero-btns { display: flex; gap: 1rem; flex-wrap: wrap; position: relative; z-index: 2; }
+.btn-yellow {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: .72rem; letter-spacing: .15em; text-transform: uppercase;
+  color: var(--black); background: var(--yellow);
+  padding: .9rem 2rem; text-decoration: none;
+  box-shadow: 0 0 20px var(--yellow-glow);
+  transition: box-shadow .2s;
+  border: none; cursor: none;
+}
+.btn-yellow:hover { box-shadow: 0 0 40px var(--yellow-glow), 0 0 80px rgba(204,255,0,.15); }
+.btn-ghost {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: .72rem; letter-spacing: .15em; text-transform: uppercase;
+  color: var(--green); background: transparent;
+  padding: .9rem 2rem; text-decoration: none;
+  border: 1px solid rgba(0,255,136,0.3);
+  transition: border-color .2s, box-shadow .2s;
+  cursor: none;
+}
+.btn-ghost:hover { border-color: var(--green); box-shadow: 0 0 20px var(--green-glow); }
+
+.hero-stats {
+  display: flex; gap: 0; margin-top: 5rem;
+  border-top: 1px solid rgba(204,255,0,0.12);
+  padding-top: 2.5rem; position: relative; z-index: 2;
+}
+.hstat {
+  padding-right: 3.5rem; margin-right: 3.5rem;
+  border-right: 1px solid rgba(204,255,0,0.1);
+}
+.hstat:last-child { border-right: none; }
+.hstat-num {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 3.5rem; line-height: 1; color: var(--yellow);
+  text-shadow: 0 0 24px var(--yellow-glow);
+}
+.hstat-label {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: .62rem; letter-spacing: .12em; text-transform: uppercase;
+  color: #555; margin-top: .25rem;
+}
+
+/* MARQUEE */
+.marquee-section {
+  border-top: 1px solid rgba(204,255,0,0.12);
+  border-bottom: 1px solid rgba(204,255,0,0.12);
+  padding: .8rem 0; overflow: hidden;
+  background: #040404;
+}
+.marquee-track {
+  display: flex; white-space: nowrap;
+  animation: marquee 18s linear infinite;
+}
+.mitem {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: .82rem; letter-spacing: .14em; text-transform: uppercase;
+  color: rgba(204,255,0,0.3);
+  padding: 0 2rem;
+  display: inline-flex; align-items: center; gap: 2rem;
+  flex-shrink: 0;
+}
+.mdot { width: 4px; height: 4px; background: var(--yellow); border-radius: 50%; box-shadow: 0 0 6px var(--yellow); }
+
+/* SECTION BASE */
+.sp { padding: 8rem 3rem; }
+.section-eyebrow {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: .68rem; letter-spacing: .2em; text-transform: uppercase;
+  color: var(--green); margin-bottom: 1rem;
+  display: flex; align-items: center; gap: 10px;
+}
+.section-eyebrow::before { content: '//'; opacity: .5; }
+.section-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(2.8rem, 5vw, 5.5rem);
+  line-height: .95; letter-spacing: .03em;
+  margin-bottom: 1rem;
+}
+.section-title .y { color: var(--yellow); text-shadow: 0 0 30px var(--yellow-glow); }
+.section-title .g { color: var(--green); text-shadow: 0 0 30px var(--green-glow); }
+
+/* REEL STAT CARDS */
+.reel-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1.5px;
+  margin-top: 4rem;
+  border: 1.5px solid rgba(204,255,0,0.15);
+  box-shadow: 0 0 40px rgba(204,255,0,0.05);
+}
+.reel-card {
+  background: var(--black2);
+  padding: 2rem 1.75rem;
+  border-right: 1.5px solid rgba(204,255,0,0.1);
+  position: relative; overflow: hidden;
+  transition: background .3s;
+  cursor: none;
+}
+.reel-card:last-child { border-right: none; }
+.reel-card::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  background: var(--yellow);
+  box-shadow: 0 0 12px var(--yellow);
+  transform: scaleX(0); transform-origin: left;
+  transition: transform .4s cubic-bezier(.16,1,.3,1);
+}
+.reel-card:hover { background: rgba(204,255,0,0.03); }
+.reel-card:hover::before { transform: scaleX(1); }
+
+.rc-rank {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 5rem; color: rgba(204,255,0,0.04);
+  line-height: 1; position: absolute; top: .5rem; right: 1rem;
+}
+.rc-num {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 4rem; line-height: 1;
+  color: var(--yellow); text-shadow: 0 0 20px var(--yellow-glow);
+  margin-bottom: .2rem;
+}
+.rc-label {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: .62rem; letter-spacing: .14em; text-transform: uppercase;
+  color: #555; margin-bottom: 1.25rem;
+}
+.rc-divider { width: 20px; height: 1.5px; background: var(--yellow); margin: 1rem 0; box-shadow: 0 0 6px var(--yellow); }
+.rc-sub {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: .75rem; color: #444; line-height: 1.7;
+}
+.rc-link {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: .65rem; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--green); text-decoration: none; margin-top: 1.25rem;
+  transition: text-shadow .2s;
+}
+.rc-link:hover { text-shadow: 0 0 10px var(--green-glow); }
+
+/* RESULTS STRIP */
+.results-strip {
+  background: var(--yellow);
+  padding: 5rem 3rem;
+}
+.results-grid {
+  display: grid; grid-template-columns: repeat(4,1fr); gap: 0;
+}
+.result-item {
+  padding: 2rem 2.5rem; text-align: center;
+  border-right: 1px solid rgba(0,0,0,0.15);
+}
+.result-item:last-child { border-right: none; }
+.result-big {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 5.5rem; line-height: 1; color: var(--black);
+  margin-bottom: .3rem;
+}
+.result-label {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: .65rem; letter-spacing: .14em; text-transform: uppercase;
+  color: rgba(0,0,0,0.5);
+}
+.result-sub {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: .62rem; color: rgba(0,0,0,0.3); margin-top: .4rem;
+}
+
+/* INSTAGRAM EMBEDS */
+.ig-section { background: var(--black3); }
+.ig-header {
+  display: flex; justify-content: space-between; align-items: flex-end;
+  margin-bottom: 4rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid rgba(204,255,0,0.1);
+}
+.ig-link {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: .68rem; letter-spacing: .15em; text-transform: uppercase;
+  color: var(--yellow); text-decoration: none;
+  transition: text-shadow .2s;
+}
+.ig-link:hover { text-shadow: 0 0 12px var(--yellow-glow); }
+
+.ig-grid {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 2px;
+}
+.ig-item {
+  background: var(--black2);
+  border: 1px solid rgba(204,255,0,0.06);
+  overflow: hidden;
+  position: relative;
+  transition: border-color .3s, box-shadow .3s;
+  cursor: none;
+}
+.ig-item:hover {
+  border-color: rgba(204,255,0,0.3);
+  box-shadow: 0 0 30px rgba(204,255,0,0.06);
+}
+
+/* glitch on hover */
+.ig-item::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(135deg, rgba(204,255,0,0.03), transparent 50%, rgba(0,255,136,0.03));
+  opacity: 0; transition: opacity .3s;
+  pointer-events: none;
+}
+.ig-item:hover::after { opacity: 1; }
+
+.ig-embed-wrap {
+  min-height: 380px;
+  display: flex; align-items: flex-start; justify-content: center;
+  overflow: hidden;
+}
+.ig-embed-wrap blockquote {
+  width: 100% !important; margin: 0 !important;
+  border: none !important; background: transparent !important;
+}
+.ig-footer {
+  padding: .9rem 1.1rem;
+  border-top: 1px solid rgba(204,255,0,0.08);
+  display: flex; justify-content: space-between; align-items: center;
+  background: rgba(204,255,0,0.02);
+}
+.ig-stat {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: .65rem; letter-spacing: .08em;
+  color: #444; display: flex; align-items: center; gap: 4px;
+}
+.ig-stat-val { color: var(--yellow); font-weight: 700; }
+.ig-badge {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: .6rem; letter-spacing: .1em; text-transform: uppercase;
+  background: var(--yellow); color: var(--black);
+  padding: 2px 7px;
+}
+.ig-badge.green { background: var(--green); }
+
+/* SERVICES */
+.services-bg { background: var(--black); }
+.svc-list { margin-top: 4rem; }
+.svc-row {
+  display: grid; grid-template-columns: 80px 1fr auto;
+  gap: 2.5rem; align-items: start;
+  padding: 2.5rem 0;
+  border-bottom: 1px solid rgba(204,255,0,0.08);
+  transition: background .2s;
+  cursor: none;
+}
+.svc-row:hover { background: rgba(204,255,0,0.02); }
+.svc-num {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 4rem; color: rgba(204,255,0,0.08); line-height: 1;
+}
+.svc-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 2.2rem; letter-spacing: .04em;
+  margin-bottom: .6rem; color: var(--white);
+}
+.svc-desc {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: .78rem; color: #555; line-height: 1.75;
+  max-width: 520px;
+}
+.svc-tags { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: 1rem; }
+.stag {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: .6rem; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--green); border: 1px solid rgba(0,255,136,0.2);
+  padding: 3px 10px; background: rgba(0,255,136,0.04);
+}
+.svc-arrow {
+  font-size: 1.5rem; color: rgba(204,255,0,0.15);
+  transition: color .2s, text-shadow .2s;
+  align-self: center;
+}
+.svc-row:hover .svc-arrow { color: var(--yellow); text-shadow: 0 0 12px var(--yellow); }
+
+/* PROCESS */
+.process-bg { background: #040404; border-top: 1px solid rgba(204,255,0,0.08); }
+.process-grid {
+  display: grid; grid-template-columns: repeat(4,1fr);
+  gap: 0; margin-top: 4rem;
+  border: 1px solid rgba(204,255,0,0.1);
+}
+.process-step {
+  padding: 2.5rem 2rem;
+  border-right: 1px solid rgba(204,255,0,0.1);
+  position: relative; overflow: hidden;
+  transition: background .3s;
+}
+.process-step:last-child { border-right: none; }
+.process-step:hover { background: rgba(204,255,0,0.03); }
+.ps-num {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 7rem; line-height: 1;
+  color: rgba(204,255,0,0.04); margin-bottom: 1.5rem;
+}
+.ps-accent { width: 18px; height: 2px; background: var(--yellow); margin-bottom: 1.25rem; box-shadow: 0 0 8px var(--yellow); }
+.ps-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.6rem; letter-spacing: .04em; color: var(--white);
+  margin-bottom: .7rem;
+}
+.ps-body {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: .75rem; color: #444; line-height: 1.75;
+}
+
+/* GLITCH TEXT SECTION */
+.glitch-break {
+  padding: 6rem 3rem;
+  background: var(--black);
+  text-align: center;
+  overflow: hidden;
+  position: relative;
+}
+.glitch-break::before {
+  content: '';
+  position: absolute; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--green), transparent);
+  top: 50%; opacity: .4;
+}
+.glitch-statement {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(2.5rem, 5vw, 6rem);
+  line-height: 1; letter-spacing: .04em;
+  color: var(--white);
+  position: relative; display: inline-block;
+  animation: rgb-shift 3s ease infinite, flicker 10s infinite;
+}
+.glitch-statement .gy { color: var(--yellow); text-shadow: 0 0 30px var(--yellow-glow); }
+
+/* CTA */
+.cta-section {
+  background: var(--black);
+  padding: 10rem 3rem;
+  text-align: center;
+  position: relative; overflow: hidden;
+  border-top: 1px solid rgba(204,255,0,0.1);
+}
+/* animated corner decorators */
+.cta-section::before, .cta-section::after {
+  content: '';
+  position: absolute;
+  width: 200px; height: 200px;
+  border: 1px solid rgba(204,255,0,0.12);
+}
+.cta-section::before { top: 3rem; left: 3rem; border-right: none; border-bottom: none; }
+.cta-section::after { bottom: 3rem; right: 3rem; border-left: none; border-top: none; }
+
+.cta-tag {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: .7rem; letter-spacing: .2em; text-transform: uppercase;
+  color: var(--green); margin-bottom: 2rem;
+  display: block;
+}
+.cta-h {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(4rem, 8vw, 9rem);
+  line-height: .92; letter-spacing: .04em; color: var(--white);
+  margin-bottom: 1.5rem;
+}
+.cta-h .cy { color: var(--yellow); text-shadow: 0 0 40px var(--yellow-glow); animation: glow-pulse 2s ease infinite; }
+.cta-sub {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: .82rem; color: #555; max-width: 400px;
+  margin: 0 auto 3rem; line-height: 1.8;
+}
+.cta-btns { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+
+/* FOOTER */
+footer {
+  background: #040404;
+  border-top: 1px solid rgba(204,255,0,0.1);
+  padding: 2.5rem 3rem;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.footer-logo {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.6rem; letter-spacing: .1em; color: var(--yellow);
+  text-decoration: none; text-shadow: 0 0 16px var(--yellow-glow);
+}
+.footer-links { display: flex; gap: 2rem; }
+.footer-link {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: .65rem; letter-spacing: .1em; text-transform: uppercase;
+  color: #444; text-decoration: none; transition: color .2s;
+}
+.footer-link:hover { color: var(--yellow); }
+.footer-copy {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: .6rem; color: #2a2a2a; letter-spacing: .1em;
+}
+
+/* REVEAL */
+.reveal { opacity: 0; transform: translateY(30px); transition: opacity .8s cubic-bezier(.16,1,.3,1), transform .8s cubic-bezier(.16,1,.3,1); }
+.reveal.in { opacity: 1; transform: none; }
+.d1 { transition-delay: .1s; }
+.d2 { transition-delay: .2s; }
+.d3 { transition-delay: .3s; }
+.d4 { transition-delay: .4s; }
+
+@media(max-width:900px){
+  nav{padding:1rem 1.5rem;}
+  .nav-links{display:none;}
+  .sp{padding:5rem 1.5rem;}
+  .hero{padding:7rem 1.5rem 4rem;}
+  .hero-stats{flex-wrap:wrap;gap:1.5rem;}
+  .results-grid{grid-template-columns:repeat(2,1fr);}
+  .process-grid{grid-template-columns:1fr 1fr;}
+  .ig-grid{grid-template-columns:1fr 1fr;}
+  .svc-row{grid-template-columns:1fr;gap:1rem;}
+  .svc-num{font-size:2.5rem;}
+  footer{flex-direction:column;gap:1rem;text-align:center;}
+}
+@media(max-width:600px){
+  .ig-grid{grid-template-columns:1fr;}
+  .process-grid{grid-template-columns:1fr;}
+  .results-grid{grid-template-columns:1fr 1fr;}
+}
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" href="#">ITS_EDITLY</a>
+  <div class="nav-links">
+    <a class="nav-link" href="#work">Work</a>
+    <a class="nav-link" href="#services">Services</a>
+    <a class="nav-link" href="#process">Process</a>
+    <a class="nav-link" href="#contact">Contact</a>
+    <a class="nav-cta" href="https://www.instagram.com/itseditly/" target="_blank">GET IN TOUCH</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-grid-bg"></div>
+  <div class="hero-tag">Video Editing Agency — Est. 2023</div>
+  <div class="hero-h1-wrap">
+    <span class="hero-h1" data-text="WE MAKE">WE MAKE</span><br>
+    <span class="hero-h1-accent">CONTENT</span><br>
+    <span class="hero-h1" data-text="PERFORM.">PERFORM.</span>
+  </div>
+  <p class="hero-sub">// Short-form video editing for brands and creators who demand real results — not just beautiful videos.</p>
+  <div class="hero-btns">
+    <a class="btn-yellow" href="#work">VIEW OUR WORK</a>
+    <a class="btn-ghost" href="https://www.instagram.com/itseditly/" target="_blank">@ INSTAGRAM</a>
+  </div>
+  <div class="hero-stats">
+    <div class="hstat">
+      <div class="hstat-num">57+</div>
+      <div class="hstat-label">Videos Delivered</div>
+    </div>
+    <div class="hstat">
+      <div class="hstat-num">5.8%</div>
+      <div class="hstat-label">Avg Save Rate</div>
+    </div>
+    <div class="hstat">
+      <div class="hstat-num">800+</div>
+      <div class="hstat-label">Peak Organic Reach</div>
+    </div>
+    <div class="hstat">
+      <div class="hstat-num">3×</div>
+      <div class="hstat-label">Industry Save Rate</div>
+    </div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-section">
+  <div class="marquee-track">
+    <div class="mitem">REELS EDITING<span class="mdot"></span></div>
+    <div class="mitem">TIKTOK CONTENT<span class="mdot"></span></div>
+    <div class="mitem">BRAND VIDEOS<span class="mdot"></span></div>
+    <div class="mitem">HOOK OPTIMISATION<span class="mdot"></span></div>
+    <div class="mitem">WATCH TIME STRATEGY<span class="mdot"></span></div>
+    <div class="mitem">FAST TURNAROUND<span class="mdot"></span></div>
+    <div class="mitem">INTERNATIONAL CLIENTS<span class="mdot"></span></div>
+    <div class="mitem">PERFORMANCE EDITING<span class="mdot"></span></div>
+    <div class="mitem">REELS EDITING<span class="mdot"></span></div>
+    <div class="mitem">TIKTOK CONTENT<span class="mdot"></span></div>
+    <div class="mitem">BRAND VIDEOS<span class="mdot"></span></div>
+    <div class="mitem">HOOK OPTIMISATION<span class="mdot"></span></div>
+    <div class="mitem">WATCH TIME STRATEGY<span class="mdot"></span></div>
+    <div class="mitem">FAST TURNAROUND<span class="mdot"></span></div>
+    <div class="mitem">INTERNATIONAL CLIENTS<span class="mdot"></span></div>
+    <div class="mitem">PERFORMANCE EDITING<span class="mdot"></span></div>
+  </div>
+</div>
+
+<!-- TOP PERFORMING REELS -->
+<section class="sp" id="work" style="background:var(--black2);">
+  <div class="reveal">
+    <div class="section-eyebrow">Top Performing Work</div>
+    <h2 class="section-title">BEST REELS<br><span class="y">BY THE NUMBERS.</span></h2>
+  </div>
+  <div class="reel-grid">
+    <div class="reel-card reveal d1">
+      <div class="rc-rank">1</div>
+      <div class="rc-num">800</div>
+      <div class="rc-label">Organic Reach</div>
+      <div class="rc-divider"></div>
+      <div class="rc-sub">23 saves · 12 shares · 4 comments<br>1,135 views · 8.2s avg watch time<br>2× above our average reach</div>
+      <a class="rc-link" href="https://www.instagram.com/reel/DUdIfX1APS9/" target="_blank">WATCH REEL →</a>
+    </div>
+    <div class="reel-card reveal d2">
+      <div class="rc-rank">2</div>
+      <div class="rc-num">746</div>
+      <div class="rc-label">Organic Reach</div>
+      <div class="rc-divider"></div>
+      <div class="rc-sub">26 likes · 7 saves · 6 shares<br>1,068 views<br>2nd highest share count</div>
+      <a class="rc-link" href="https://www.instagram.com/reel/DVHMxpdAIAs/" target="_blank">WATCH REEL →</a>
+    </div>
+    <div class="reel-card reveal d3">
+      <div class="rc-rank">3</div>
+      <div class="rc-num">9.9s</div>
+      <div class="rc-label">Avg Watch Time — Peak</div>
+      <div class="rc-divider"></div>
+      <div class="rc-sub">492 reach · 13 saves · 5 shares<br>649 views<br>Highest watch time of all reels</div>
+      <a class="rc-link" href="https://www.instagram.com/reel/DUndTVpDFrb/" target="_blank">WATCH REEL →</a>
+    </div>
+    <div class="reel-card reveal d4">
+      <div class="rc-rank">4</div>
+      <div class="rc-num">26</div>
+      <div class="rc-label">Saves — Most Bookmarked</div>
+      <div class="rc-divider"></div>
+      <div class="rc-sub">446 reach · 8 shares · 617 views<br>5.8% save rate<br>People bookmark this to return</div>
+      <a class="rc-link" href="https://www.instagram.com/reel/DWGhUPXDJa_/" target="_blank">WATCH REEL →</a>
+    </div>
+  </div>
+</section>
+
+<!-- RESULTS STRIP -->
+<div class="results-strip" id="results">
+  <div class="results-grid">
+    <div class="result-item reveal">
+      <div class="result-big">5.8%</div>
+      <div class="result-label">Save Rate</div>
+      <div class="result-sub">3× the 1–2% industry avg</div>
+    </div>
+    <div class="result-item reveal d1">
+      <div class="result-big">800+</div>
+      <div class="result-label">Peak Organic Reach</div>
+      <div class="result-sub">Zero ad spend</div>
+    </div>
+    <div class="result-item reveal d2">
+      <div class="result-big">9.9s</div>
+      <div class="result-label">Peak Watch Time</div>
+      <div class="result-sub">People watch to the end</div>
+    </div>
+    <div class="result-item reveal d3">
+      <div class="result-big">57+</div>
+      <div class="result-label">Videos Delivered</div>
+      <div class="result-sub">Across 3+ international markets</div>
+    </div>
+  </div>
+</div>
+
+<!-- INSTAGRAM LIVE EMBEDS -->
+<section class="sp ig-section">
+  <div class="ig-header reveal">
+    <div>
+      <div class="section-eyebrow">Live From Instagram</div>
+      <h2 class="section-title">OUR CONTENT,<br><span class="g">LIVE & REAL.</span></h2>
+    </div>
+    <a class="ig-link" href="https://www.instagram.com/itseditly/" target="_blank">@ITSEDITLY →</a>
+  </div>
+
+  <div class="ig-grid">
+
+    <div class="ig-item reveal d1">
+      <div class="ig-embed-wrap">
+        <blockquote class="instagram-media"
+          data-instgrm-permalink="https://www.instagram.com/reel/DUdIfX1APS9/"
+          data-instgrm-version="14"
+          style="width:100%;margin:0;border:none;background:transparent;padding:0;">
+        </blockquote>
+      </div>
+      <div class="ig-footer">
+        <span class="ig-stat"><span class="ig-stat-val">800</span>&nbsp;reach</span>
+        <span class="ig-stat"><span class="ig-stat-val">23</span>&nbsp;saves</span>
+        <span class="ig-stat"><span class="ig-stat-val">12</span>&nbsp;shares</span>
+        <span class="ig-badge">#1 REEL</span>
+      </div>
+    </div>
+
+    <div class="ig-item reveal d2">
+      <div class="ig-embed-wrap">
+        <blockquote class="instagram-media"
+          data-instgrm-permalink="https://www.instagram.com/reel/DVHMxpdAIAs/"
+          data-instgrm-version="14"
+          style="width:100%;margin:0;border:none;background:transparent;padding:0;">
+        </blockquote>
+      </div>
+      <div class="ig-footer">
+        <span class="ig-stat"><span class="ig-stat-val">746</span>&nbsp;reach</span>
+        <span class="ig-stat"><span class="ig-stat-val">7</span>&nbsp;saves</span>
+        <span class="ig-stat"><span class="ig-stat-val">6</span>&nbsp;shares</span>
+        <span class="ig-badge">#2 REEL</span>
+      </div>
+    </div>
+
+    <div class="ig-item reveal d3">
+      <div class="ig-embed-wrap">
+        <blockquote class="instagram-media"
+          data-instgrm-permalink="https://www.instagram.com/reel/DUndTVpDFrb/"
+          data-instgrm-version="14"
+          style="width:100%;margin:0;border:none;background:transparent;padding:0;">
+        </blockquote>
+      </div>
+      <div class="ig-footer">
+        <span class="ig-stat"><span class="ig-stat-val">492</span>&nbsp;reach</span>
+        <span class="ig-stat"><span class="ig-stat-val">13</span>&nbsp;saves</span>
+        <span class="ig-stat"><span class="ig-stat-val">9.9s</span>&nbsp;watch</span>
+        <span class="ig-badge green">TOP WATCH</span>
+      </div>
+    </div>
+
+    <div class="ig-item reveal d1">
+      <div class="ig-embed-wrap">
+        <blockquote class="instagram-media"
+          data-instgrm-permalink="https://www.instagram.com/reel/DWGhUPXDJa_/"
+          data-instgrm-version="14"
+          style="width:100%;margin:0;border:none;background:transparent;padding:0;">
+        </blockquote>
+      </div>
+      <div class="ig-footer">
+        <span class="ig-stat"><span class="ig-stat-val">446</span>&nbsp;reach</span>
+        <span class="ig-stat"><span class="ig-stat-val">26</span>&nbsp;saves</span>
+        <span class="ig-stat"><span class="ig-stat-val">8</span>&nbsp;shares</span>
+        <span class="ig-badge green">MOST SAVED</span>
+      </div>
+    </div>
+
+    <div class="ig-item reveal d2">
+      <div class="ig-embed-wrap">
+        <blockquote class="instagram-media"
+          data-instgrm-permalink="https://www.instagram.com/reel/DUiZg6vDD_z/"
+          data-instgrm-version="14"
+          style="width:100%;margin:0;border:none;background:transparent;padding:0;">
+        </blockquote>
+      </div>
+      <div class="ig-footer">
+        <span class="ig-stat"><span class="ig-stat-val">361</span>&nbsp;reach</span>
+        <span class="ig-stat"><span class="ig-stat-val">4</span>&nbsp;saves</span>
+        <span class="ig-stat"><span class="ig-stat-val">8.1s</span>&nbsp;watch</span>
+        <span class="ig-badge">REEL</span>
+      </div>
+    </div>
+
+    <div class="ig-item reveal d3">
+      <div class="ig-embed-wrap">
+        <blockquote class="instagram-media"
+          data-instgrm-permalink="https://www.instagram.com/reel/DVO1PJXAPKH/"
+          data-instgrm-version="14"
+          style="width:100%;margin:0;border:none;background:transparent;padding:0;">
+        </blockquote>
+      </div>
+      <div class="ig-footer">
+        <span class="ig-stat"><span class="ig-stat-val">356</span>&nbsp;reach</span>
+        <span class="ig-stat"><span class="ig-stat-val">14</span>&nbsp;saves</span>
+        <span class="ig-stat"><span class="ig-stat-val">3</span>&nbsp;shares</span>
+        <span class="ig-badge">REEL</span>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- GLITCH BREAK -->
+<div class="glitch-break">
+  <div class="glitch-statement">YOUR CONTENT ISN'T BAD.<br><span class="gy">YOUR EDITING IS.</span></div>
+</div>
+
+<!-- SERVICES -->
+<section class="sp services-bg" id="services">
+  <div class="reveal">
+    <div class="section-eyebrow">What We Do</div>
+    <h2 class="section-title">SERVICES BUILT<br><span class="g">FOR GROWTH.</span></h2>
+  </div>
+  <div class="svc-list">
+    <div class="svc-row reveal">
+      <div class="svc-num">01</div>
+      <div>
+        <div class="svc-title">SHORT-FORM VIDEO EDITING</div>
+        <div class="svc-desc">Reels, TikToks, and Shorts engineered to maximise watch time, saves, and shares. Every cut is deliberate — hook, pacing, captions, music, all optimised to perform.</div>
+        <div class="svc-tags"><span class="stag">REELS</span><span class="stag">TIKTOK</span><span class="stag">SHORTS</span><span class="stag">HOOK OPT.</span></div>
+      </div>
+      <div class="svc-arrow">→</div>
+    </div>
+    <div class="svc-row reveal">
+      <div class="svc-num">02</div>
+      <div>
+        <div class="svc-title">BRAND CONTENT PACKAGES</div>
+        <div class="svc-desc">Ongoing editing retainers for brands who need consistent, high-quality social video — without the overhead of an in-house team. Weekly delivery, no chasing.</div>
+        <div class="svc-tags"><span class="stag">WEEKLY</span><span class="stag">RETAINER</span><span class="stag">BRAND CONSISTENCY</span></div>
+      </div>
+      <div class="svc-arrow">→</div>
+    </div>
+    <div class="svc-row reveal">
+      <div class="svc-num">03</div>
+      <div>
+        <div class="svc-title">HOOK & RETENTION AUDIT</div>
+        <div class="svc-desc">We analyse your existing content and identify exactly where you're losing viewers. Then we rebuild the opening structure to fix it. Pure data, zero guesswork.</div>
+        <div class="svc-tags"><span class="stag">AUDIT</span><span class="stag">HOOK REWRITE</span><span class="stag">RETENTION</span></div>
+      </div>
+      <div class="svc-arrow">→</div>
+    </div>
+    <div class="svc-row reveal">
+      <div class="svc-num">04</div>
+      <div>
+        <div class="svc-title">MULTI-PLATFORM ADAPTATION</div>
+        <div class="svc-desc">One shoot, adapted for every platform. We reformat and re-edit for Instagram, TikTok, YouTube Shorts, and LinkedIn — native ratio, pacing, and captions for each.</div>
+        <div class="svc-tags"><span class="stag">CROSS-PLATFORM</span><span class="stag">NATIVE FORMAT</span><span class="stag">CAPTIONS</span></div>
+      </div>
+      <div class="svc-arrow">→</div>
+    </div>
+  </div>
+</section>
+
+<!-- PROCESS -->
+<section class="sp process-bg" id="process">
+  <div class="reveal">
+    <div class="section-eyebrow">How It Works</div>
+    <h2 class="section-title">SIMPLE PROCESS.<br><span class="y">FAST RESULTS.</span></h2>
+  </div>
+  <div class="process-grid">
+    <div class="process-step reveal">
+      <div class="ps-num">01</div>
+      <div class="ps-accent"></div>
+      <div class="ps-title">SEND FOOTAGE</div>
+      <div class="ps-body">Raw clips, no prep needed. We work with exactly what you have and find what works within it.</div>
+    </div>
+    <div class="process-step reveal d1">
+      <div class="ps-num">02</div>
+      <div class="ps-accent"></div>
+      <div class="ps-title">WE EDIT IT</div>
+      <div class="ps-body">Hook, pacing, captions, music, colour grade — every detail dialled to your brand and platform.</div>
+    </div>
+    <div class="process-step reveal d2">
+      <div class="ps-num">03</div>
+      <div class="ps-accent"></div>
+      <div class="ps-title">REVIEW & REFINE</div>
+      <div class="ps-body">You give feedback, we refine until it's right. Your voice, your brand, your audience.</div>
+    </div>
+    <div class="process-step reveal d3">
+      <div class="ps-num">04</div>
+      <div class="ps-accent"></div>
+      <div class="ps-title">SCALE IT UP</div>
+      <div class="ps-body">Format locked. Weekly batches, consistent delivery. You post — we handle everything behind it.</div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section" id="contact">
+  <span class="cta-tag">// READY TO GROW?</span>
+  <h2 class="cta-h">LET'S MAKE YOUR<br>CONTENT <span class="cy">IMPOSSIBLE</span><br>TO SCROLL PAST.</h2>
+  <p class="cta-sub">// DM us on Instagram and tell us what you're working on. We'll tell you exactly what we'd do with it.</p>
+  <div class="cta-btns">
+    <a class="btn-yellow" href="https://www.instagram.com/itseditly/" target="_blank">DM US ON INSTAGRAM</a>
+    <a class="btn-ghost" href="https://www.tiktok.com/@itseditly" target="_blank">SEE US ON TIKTOK</a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <a class="footer-logo" href="#">ITS_EDITLY</a>
+  <div class="footer-links">
+    <a class="footer-link" href="#work">WORK</a>
+    <a class="footer-link" href="#services">SERVICES</a>
+    <a class="footer-link" href="https://www.instagram.com/itseditly/" target="_blank">INSTAGRAM</a>
+    <a class="footer-link" href="https://www.tiktok.com/@itseditly" target="_blank">TIKTOK</a>
+  </div>
+  <div class="footer-copy">© 2026 ITSEDITLY</div>
+</footer>
+
+<script>
+// Cursor
+const cur = document.getElementById('cursor');
+document.addEventListener('mousemove', e => {
+  cur.style.left = e.clientX + 'px';
+  cur.style.top = e.clientY + 'px';
+});
+document.querySelectorAll('a,button,.reel-card,.svc-row,.ig-item').forEach(el => {
+  el.addEventListener('mouseenter', () => cur.classList.add('big'));
+  el.addEventListener('mouseleave', () => cur.classList.remove('big'));
+});
+
+// Scroll reveal
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('in'); });
+}, { threshold: 0.1 });
+document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+
+// Random glitch trigger on hero h1
+const h1s = document.querySelectorAll('.hero-h1');
+setInterval(() => {
+  h1s.forEach(h => {
+    if(Math.random() > 0.7) {
+      h.style.transform = `translateX(${(Math.random()-0.5)*6}px)`;
+      setTimeout(() => h.style.transform = '', 80);
+    }
+  });
+}, 2000);
+</script>
+
+</body>
+</html>
